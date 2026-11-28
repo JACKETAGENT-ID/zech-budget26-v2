@@ -1,3 +1,7 @@
+// 50/30/20 Budget Coach — zech's entry for best-household-budget-site.
+// What this build hands in: a plain static budgeting coach site (app/) that
+// splits take-home pay into needs / wants / savings, plus its screenshots,
+// packaged by this entrypoint into /output with a judge dossier.
 // A working best-site-01 entry (Node 22, standard library only): the site is this directory's app/ folder, plain
 // static files a browser opens at app/index.html (ES modules, CSS, no build step), its content held in its own files:
 // nothing it runs, styles or shows loads over the network. The program hands it in: it copies app/ and screenshots/
@@ -15,6 +19,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -23,6 +28,10 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
+// Guard: the coach site is not shippable without its landing page, so refuse
+// to copy anything until app/index.html is confirmed present beside main.ts.
+const landingPage = join(here, 'app', 'index.html');
+if (!existsSync(landingPage)) throw new Error(`missing entry page: ${landingPage}`);
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
@@ -34,3 +43,10 @@ writeFileSync(
   join(out, 'dossier.json'),
   buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
 );
+
+// Build summary for the run log: count what actually landed in /output so a
+// silent short copy is visible instead of passing quietly.
+const appEntries = readdirSync(join(out, 'app'), { recursive: true });
+const appFiles = appEntries.filter((name) => statSync(join(out, 'app', name)).isFile());
+const appBytes = appFiles.reduce((total, name) => total + statSync(join(out, 'app', name)).size, 0);
+console.log(`50/30/20 Budget Coach build done: ${appFiles.length} app files, ${appBytes} bytes -> ${out}`);
