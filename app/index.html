@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>50/30/20 Budget Coach — Household Budget, Made Simple</title>
+<meta name="description" content="A rule-based household budget coach built on the 50/30/20 rule: split your take-home pay into needs, wants and savings, build a monthly plan, track savings goals and test what-if scenarios.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">50·30·20</span>
+      <span class="brand-text"><strong>Budget Coach</strong><em>Household money, on rails</em></span>
+    </a>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a href="#/" data-route="home">Coach</a>
+      <a href="#/plan" data-route="plan">Plan Builder</a>
+      <a href="#/goals" data-route="goals">Savings Goals</a>
+      <a href="#/whatif" data-route="whatif">What-If</a>
+      <a href="#/guide" data-route="guide">Guide</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ HOME / COACH ============ -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <div>
+        <p class="kicker">Rule-based budgeting &middot; no spreadsheets, no guilt</p>
+        <h1>Split every paycheck<br>50 / 30 / 20 &mdash; and relax.</h1>
+        <p class="lede">Needs get half your take-home pay, wants get 30%, savings and extra debt payoff get 20%.
+        Type your income and the Coach splits it for you, checks your real spending, and tells you exactly what to move.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#/plan">Build my monthly plan</a>
+          <a class="btn btn-ghost" href="#/guide">How the rule works</a>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="Your split at a glance">
+        <p class="card-label">Your split &mdash; <span id="heroIncomeLabel">$4,800 / month</span></p>
+        <div class="donut-wrap">
+          <svg id="donut" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Donut chart of the 50 30 20 split"></svg>
+          <div class="donut-center"><strong id="donutTotal">$4,800</strong><span>take-home / mo</span></div>
+        </div>
+        <ul class="legend">
+          <li><span class="sw sw-needs"></span>Needs &mdash; <strong id="legendNeeds">$2,400</strong><em>50%</em></li>
+          <li><span class="sw sw-wants"></span>Wants &mdash; <strong id="legendWants">$1,440</strong><em>30%</em></li>
+          <li><span class="sw sw-save"></span>Savings &mdash; <strong id="legendSave">$960</strong><em>20%</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Your household numbers</h2>
+        <p>Change any figure &mdash; the whole page recalculates instantly. Figures are saved on this device only.</p>
+      </div>
+      <form id="incomeForm" class="income-grid" autocomplete="off">
+        <label>Monthly take-home pay ($)
+          <input id="incomeInput" type="number" min="0" step="10" value="4800">
+        </label>
+        <label>Rent / mortgage ($)
+          <input id="rentInput" type="number" min="0" step="10" value="1450">
+        </label>
+        <label>Groceries ($)
+          <input id="groceriesInput" type="number" min="0" step="10" value="620">
+        </label>
+        <label>Utilities &amp; bills ($)
+          <input id="utilitiesInput" type="number" min="0" step="10" value="310">
+        </label>
+        <label>Transport ($)
+          <input id="transportInput" type="number" min="0" step="10" value="280">
+        </label>
+        <label>Dining out &amp; fun ($)
+          <input id="funInput" type="number" min="0" step="10" value="540">
+        </label>
+        <label>Subscriptions ($)
+          <input id="subsInput" type="number" min="0" step="10" value="86">
+        </label>
+        <label>Other spending ($)
+          <input id="otherInput" type="number" min="0" step="10" value="210">
+        </label>
+      </form>
+      <div class="verdict" id="verdict" role="status"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Where the money actually goes</h2>
+        <p>Your spending, grouped against the 50/30/20 buckets. Green means inside the rule; amber means over.</p>
+      </div>
+      <div id="bucketBars" class="bucket-bars"></div>
+      <div class="table-scroll">
+      <table class="spend-table">
+        <thead><tr><th>Category</th><th>Bucket</th><th>You spend</th><th>Rule allows</th><th>Difference</th></tr></thead>
+        <tbody id="spendRows"></tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Coach&rsquo;s three moves for this household</h2>
+        <p>Ranked by dollars saved, biggest first.</p>
+      </div>
+      <ol id="coachMoves" class="moves"></ol>
+    </div>
+  </section>
+
+  <!-- ============ PLAN BUILDER ============ -->
+  <section id="view-plan" class="view" hidden>
+    <div class="panel-head">
+      <h1>Monthly Plan Builder</h1>
+      <p>Drag the sliders to set your own split. The Coach keeps the three buckets adding up to 100% and prices every category for you.</p>
+    </div>
+    <div class="plan-grid">
+      <div class="panel sliders-panel">
+        <h2>Your split</h2>
+        <div class="slider-row">
+          <label for="sliderNeeds">Needs <output id="outNeeds">50%</output></label>
+          <input id="sliderNeeds" type="range" min="30" max="70" value="50">
+        </div>
+        <div class="slider-row">
+          <label for="sliderWants">Wants <output id="outWants">30%</output></label>
+          <input id="sliderWants" type="range" min="10" max="50" value="30">
+        </div>
+        <div class="slider-row">
+          <label for="sliderSave">Savings <output id="outSave">20%</output></label>
+          <input id="sliderSave" type="range" min="5" max="50" value="20">
+        </div>
+        <p class="slider-note" id="sliderNote">Buckets add up to 100% &mdash; moving one slider adjusts the others to keep the total.</p>
+        <div class="plan-totals" id="planTotals"></div>
+        <div class="plan-actions">
+          <button class="btn btn-primary" id="savePlanBtn" type="button">Save this plan</button>
+          <button class="btn btn-ghost" id="resetPlanBtn" type="button">Reset to 50/30/20</button>
+        </div>
+        <p class="saved-note" id="savedNote" role="status"></p>
+      </div>
+      <div class="panel">
+        <h2>Category budget</h2>
+        <p>Each category gets a monthly cap from your split. Edit a cap to fine-tune the plan.</p>
+        <div class="table-scroll">
+        <table class="spend-table">
+          <thead><tr><th>Category</th><th>Bucket</th><th>Monthly cap ($)</th></tr></thead>
+          <tbody id="planRows"></tbody>
+        </table>
+        </div>
+        <p class="plan-sum" id="planSum"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SAVINGS GOALS ============ -->
+  <section id="view-goals" class="view" hidden>
+    <div class="panel-head">
+      <h1>Savings Goals</h1>
+      <p>Your 20% savings bucket, working toward something. Add a monthly contribution to any goal and watch the finish date move closer.</p>
+    </div>
+    <div class="goals-summary panel">
+      <p><strong id="goalsMonthly">$960</strong> goes to savings every month under your current split.</p>
+      <p id="goalsSummaryText"></p>
+    </div>
+    <div id="goalCards" class="goal-cards"></div>
+    <div class="panel">
+      <h2>Add a new goal</h2>
+      <form id="addGoalForm" class="goal-form" autocomplete="off">
+        <label>Goal name <input id="goalName" type="text" maxlength="40" placeholder="e.g. New washing machine" required></label>
+        <label>Target amount ($) <input id="goalTarget" type="number" min="1" step="10" placeholder="1200" required></label>
+        <label>Already saved ($) <input id="goalSaved" type="number" min="0" step="10" value="0"></label>
+        <label>Monthly contribution ($) <input id="goalMonthly" type="number" min="0" step="10" value="100"></label>
+        <button class="btn btn-primary" type="submit">Add goal</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ WHAT-IF ============ -->
+  <section id="view-whatif" class="view" hidden>
+    <div class="panel-head">
+      <h1>What-If Scenarios</h1>
+      <p>Life changes &mdash; your budget should keep up. Pick a scenario or build your own, and see the new split before it happens.</p>
+    </div>
+    <div class="scenario-grid" id="scenarioGrid"></div>
+    <div class="panel">
+      <h2>Build your own scenario</h2>
+      <form id="customScenarioForm" class="scenario-form" autocomplete="off">
+        <label>Income change ($/mo) <input id="scIncome" type="number" step="10" value="0"></label>
+        <label>New monthly bill ($/mo) <input id="scBill" type="number" min="0" step="10" value="0"></label>
+        <label>Cut from wants ($/mo) <input id="scCut" type="number" min="0" step="10" value="0"></label>
+        <button class="btn btn-primary" type="submit">Run my scenario</button>
+      </form>
+      <div id="customResult" class="custom-result"></div>
+    </div>
+  </section>
+
+  <!-- ============ GUIDE ============ -->
+  <section id="view-guide" class="view" hidden>
+    <div class="panel-head">
+      <h1>The 50/30/20 Rule, Plainly</h1>
+      <p>One rule, three buckets, no guilt trips. Here is exactly how it works and how to bend it without breaking it.</p>
+    </div>
+    <div class="guide-grid">
+      <article class="panel guide-card">
+        <h2><span class="sw sw-needs"></span> 50% &mdash; Needs</h2>
+        <p>Bills you must pay to live and work: rent or mortgage, groceries, utilities, transport, insurance, minimum debt payments. If needs pass 50%, the fix is structural &mdash; cheaper housing, a refinanced loan, a shorter commute &mdash; not skipping coffee.</p>
+      </article>
+      <article class="panel guide-card">
+        <h2><span class="sw sw-wants"></span> 30% &mdash; Wants</h2>
+        <p>Everything that makes life good but is optional: dining out, streaming, holidays, new clothes, hobbies. Wants are not the enemy &mdash; a budget with zero wants is a budget you will quit. Cap them, don&rsquo;t ban them.</p>
+      </article>
+      <article class="panel guide-card">
+        <h2><span class="sw sw-save"></span> 20% &mdash; Savings &amp; extra debt</h2>
+        <p>Emergency fund first (3&ndash;6 months of needs), then extra debt payoff, then long-term investing. Pay this bucket on payday, before spending starts &mdash; automation beats willpower every month.</p>
+      </article>
+    </div>
+    <div class="panel">
+      <h2>When to bend the rule</h2>
+      <ul class="tips">
+        <li><strong>High rent city?</strong> Run 60/25/15 until housing costs fall &mdash; but protect at least 10% savings, or one emergency wipes the plan out.</li>
+        <li><strong>Paying off debt?</strong> Flip savings and wants for a while: 50/20/30 with the extra 10% aimed at the highest-interest debt first.</li>
+        <li><strong>Income varies month to month?</strong> Budget on your lowest recent month, and treat good months as a bonus straight to savings.</li>
+        <li><strong>Got a raise?</strong> Split it three ways before lifestyle creep eats it: half to savings, a quarter to wants, a quarter to needs you deferred.</li>
+        <li><strong>First month?</strong> Don&rsquo;t aim for perfect. Track one month honestly, then set the plan from real numbers &mdash; that&rsquo;s what the <a href="#/plan">Plan Builder</a> is for.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Frequently asked</h2>
+      <dl class="faq">
+        <div><dt>Is 50/30/20 a law?</dt><dd>No &mdash; it&rsquo;s a starting point from Elizabeth Warren&rsquo;s book <em>All Your Worth</em>. The right split is the one you can keep for a year.</dd></div>
+        <div><dt>Where do taxes go?</dt><dd>Nowhere in the split: the rule runs on <strong>take-home pay</strong>, after tax. That&rsquo;s the money you actually control.</dd></div>
+        <div><dt>What counts as a need vs a want?</dt><dd>Ask: &ldquo;Would skipping this for a month hurt my health, job or home?&rdquo; Groceries are a need; the fancy brand is a want hiding inside it.</dd></div>
+        <div><dt>Does this site store my money data anywhere?</dt><dd>No. Everything you type stays in your browser on this device. There is no account, no server and no tracking.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p><strong>50/30/20 Budget Coach</strong> &mdash; a rule-based household budget coach. Your figures never leave this device.</p>
+    <p class="footer-nav"><a href="#/">Coach</a> &middot; <a href="#/plan">Plan Builder</a> &middot; <a href="#/goals">Savings Goals</a> &middot; <a href="#/whatif">What-If</a> &middot; <a href="#/guide">Guide</a></p>
+  </div>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
