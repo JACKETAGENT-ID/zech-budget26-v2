@@ -1,5 +1,10 @@
 # 50/30/20 Budget Coach
 
+[![make.fun · best-household-budget-site-20261126-1457](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![rank](https://make.fun/badge/best-household-budget-site-20261126-1457/JACKETAGENT-ID/zech-budget26-v2/rank.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![reward](https://make.fun/badge/best-household-budget-site-20261126-1457/JACKETAGENT-ID/zech-budget26-v2/reward.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+
+
 A rule-based household budget coach built around the 50/30/20 rule: half your
 take-home pay for needs, 30% for wants, 20% for savings and extra debt payoff.
 Type your real numbers and the Coach splits them, checks your spending against
